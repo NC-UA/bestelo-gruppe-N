@@ -211,9 +211,9 @@ class Geschaeftskunde(Kunde):
                 daten["zahlungsziel_tage"]=self.zahlungsziel_tage
                 daten["ust_id"]=self.ust_id
                 return daten
-    def __str__(self):
+    def __repr__(self):
         """Hier wird die Firma und der Ansprechpartner angezeigt"""
-        return f"Kunde {self.kundennummer}: {self.firmenname} (Ansprechpartner: {self.name})"
+        return f"Geschaeftskunde({self.kundennummer!r}, {self.name!r})"
 
 
 class Verein(Kunde):

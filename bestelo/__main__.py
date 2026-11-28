@@ -17,7 +17,7 @@ Wenn man __main__.py über "Run Python File Button startet, dann kommt es zu fol
 
 CSV_PFAD=Path(__file__).parent/"daten"/"produkte.csv"
 
-def beleg_drucken(zeilen: list[str], bestellung:Bestellung)->None:
+def beleg_ergaenzen(zeilen: list[str], bestellung:Bestellung)->None:
     """Hier wird der vorgegebene Kassenzettel angegeben"""
     rabatt_prozent=round(bestellung.rabattsatz*100)
 
@@ -30,12 +30,8 @@ def beleg_drucken(zeilen: list[str], bestellung:Bestellung)->None:
     zeilen.append(begruessungzeilen[0])
     zeilen.append("-" * 50)
     
-    for position in bestellung.position:
-        produkt=position.produkt
-        zeilen.append(
-            f"{position.menge} * {produkt.bezeichnung} "
-            f"je/für {produkt.nettopreis:.2f} € = {position.netto:.2f} €"
-        )
+    for position in bestellung.positionen:
+       zeilen.append(str(position))
    
     zeilen.append("-" * 50)
     zeilen.append(f"Netto: {bestellung.netto_summe:.2f}€")
@@ -43,6 +39,13 @@ def beleg_drucken(zeilen: list[str], bestellung:Bestellung)->None:
     zeilen.append(f"MwSt: {bestellung.mwst_betrag:.2f}€")
     zeilen.append(f"Brutto: {bestellung.brutto_summe:.2f}€\n")
     zeilen.append(f"({bestellung.rabattregel.beschreibung()})")
+
+def beleg_drucken(bestellung: Bestellung)->None:
+    """Hier drucken wir den Beleg"""
+    zeilen=[]
+    beleg_ergaenzen(zeilen, bestellung)
+    for zeile in zeilen:
+        print(zeile)
 
 def demo_zeilen()-> list[str]:
     """Hier wird die Demo mit den Produkten, Kunden und Bestellung ausgegeben"""
@@ -69,21 +72,16 @@ def demo_zeilen()-> list[str]:
     """Hier sind hier noch leer aber zugeordnet"""
     bestellung1=Bestellung(ben)
     bestellung2=Bestellung(sv)
-
-    """Hier werden die Produkte in einer Schleife gesucht und benannt"""
-    for p in produkte:
-        if p.artikelnummer=="P-1001":
-            bestellung1.hinzufuegen(p,3)
-        elif p.artikelnummer=="P-1002":
-            bestellung1.hinzufuegen(p,6)
-        elif p.artikelnummer=="P-1003":
-            bestellung2.hinzufuegen(p,24)
+    """Hier werden die Produkte in der gewünschten Reihenfolge festgelegt"""
+    bestellung1.hinzufuegen(sortiment.holen("P-1001"),3)
+    bestellung1.hinzufuegen(sortiment.holen("P-1002"),6)
+    bestellung2.hinzufuegen(sortiment.holen("P-1003"),24)
 
     """Hier wird die Bestellung abgeschlossen und gedruckt"""
     bestellung1.abschliessen()
-    beleg_drucken(zeilen, bestellung1)
+    beleg_ergaenzen(zeilen, bestellung1)
 
-    zeilen.append(f"Bestellung {bestellung2.bestellnummer} ({bestellung2.status}) für {bestellung2.kunde.name}: {bestellung2.brutto_summe:.2f}€ brutto")
+    zeilen.append(str(bestellung2))
     
     """Hier wird die abgeschlossene Bestellung bezahlt"""
     rechnung=Rechnung(ben.zahlungsziel_tage)
@@ -110,7 +108,7 @@ def demo_zeilen()-> list[str]:
     """Jetzt aus allem im Einkaufskorb einen Bestellung bauen"""
     annas_bestellung=warenkorb.bestellen(anna, bester_rabatt)
     annas_bestellung.abschliessen()
-    beleg_drucken(zeilen, annas_bestellung)
+    beleg_ergaenzen(zeilen, annas_bestellung)
 
     """Wenn Anna mit der Karte zahlen sollte(macht Sie)"""
     kreditkarte=Kreditkarte(anna.name, "4111 1111 1111 4242")

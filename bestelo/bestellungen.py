@@ -1,4 +1,4 @@
-from bestelo.rabatte import KundenRabatt # neu hinzugefügt
+from bestelo.rabatte import KundenRabatt, Rabattregel # neu hinzugefügt
 from bestelo.produkte import Produkt
 from bestelo.kunden import Kunde
 from bestelo.fehler import BestellstatusError
@@ -50,41 +50,59 @@ class Bestellposition:
      """Hier wird dieser kommende Text als print ausgegeben"""
 
      return(
-        f"{self.menge}x {self._produkt.bezeichnung} "
+        f"{self.menge} x {self._produkt.bezeichnung} "
         f"für/je {self._produkt.nettopreis:.2f} €"
         f" = {self.netto:.2f} €"
     )
 
 class Bestellung:
       """Hier wird die komplette Bestellung abgewickelt"""
-      _nr=1
-      def __init__(self, kunde: Kunde, rabattregel=None) ->None: #rabattregel=None hinzugefügt
+      _naechste_nummer=1
+      def __init__(self, kunde: Kunde, rabattregel:Rabattregel | None=None) ->None: #rabattregel=None hinzugefügt
             """Hier wird eine Bestellung angelegt mit einer fortlaufenden Nummer"""
             if rabattregel is None:         #if-Block hinzugefügt
                 rabattregel = KundenRabatt()
             self._rabattregel = rabattregel
 
-            self.nummer= Bestellung._nr
-            Bestellung._nr+=1
-            self.kunde= kunde
-            self.status= 'offen'
-            self.position= []
-            
+            self._nummer= Bestellung._naechste_nummer
+            Bestellung._naechste_nummer+=1
+            self._kunde= kunde
+            self._status= 'offen'
+            self._positionen= []
+
+      @property
+      def kunde(self)->Kunde:
+          """Gibt vom Kunden die die Bestellung zurück"""
+          return self._kunde
+
+      @property
+      def status(self)->str:
+          """Gibt den aktuellen Bestellstatus zurück"""
+          return self._status
+
+      @property
+      def positionen(self)->list[Bestellposition]:
+          """Gibt die Position der Bestellung zurück, als Kontrolle (Kopie)"""
+          return self._positionen.copy()
 
       def hinzufuegen(self, produkt:Produkt, menge: int=1) ->None:
             if self.status !='offen': raise BestellstatusError(self.bestellnummer, "Bestellung ist nicht mehr offen")
-            for position in self.position:
+
+            if menge<1:
+                raise ValueError("Die Menge muss 1 sein")
+            
+            for position in self._positionen:
                 """Hier wird die Menge erhöht oder ein Produkt zur Bestellung hinzugefügt"""
                 if position.produkt==produkt:
                     position.menge+=menge
                     return
-            self.position.append(Bestellposition(produkt,menge))
+            self._positionen.append(Bestellposition(produkt,menge))
     
       @property
       def netto_summe(self) -> float:
             summe=0.0
             """Hier wird die Nettosumme aller im Warenkorb liegende Produkte (Postitionen) berechnet"""
-            for position in self.position:
+            for position in self._positionen:
                 summe+=position.netto
     
             return round(summe,2)
@@ -99,14 +117,14 @@ class Bestellung:
             """Hier wird die MWST berechnet plus der Rabatt wird beachtet"""
             summe=0.0
     
-            for position in self.position:
+            for position in self._positionen:
                 summe+=position.mwst
     
             #return round(summe*(1-self.kunde.rabattsatz()),2) Code aus Phase 1
             return round(summe* (1-self.rabattsatz), 2) #neu hinzugefügt
 
       @property #Property ohne Setter für Rabattregel hinzugefügt
-      def rabattregel(self) -> float:
+      def rabattregel(self) -> Rabattregel:
           return self._rabattregel
 
       @property #neu hinzugefügt
@@ -126,25 +144,26 @@ class Bestellung:
 
       @property # neu hinzugefügt
       def stueckzahl(self) -> int:
-          return sum(position.menge for position in self.position) #addiert alle Mengen
+          return sum(position.menge for position in self._positionen) #addiert alle Mengen
 
       @property
       def bestellnummer(self) -> str:
             """Hier wird die Bestellnummer wiedergegeben"""
-            if self.nummer <10:
-                return "B-000"+str(self.nummer)
-            elif self.nummer <100:
-                return "B-00"+str(self.nummer)
-            elif self.nummer <1000:
-                      return "B-0"+str(self.nummer)
+            if self._nummer <10:
+                return "B-000"+str(self._nummer)
+            elif self._nummer <100:
+                return "B-00"+str(self._nummer)
+            elif self._nummer <1000:
+                      return "B-0"+str(self._nummer)
             else:
-             return "B-" +str(self.nummer)
+             return "B-" +str(self._nummer)
 
       def abschliessen (self) -> None:
           """Hier wird die Bestellung auf abgeschlossen gesetzt"""
-          if len (self.position)==0:
+          if len (self._positionen)==0:
               raise BestellstatusError(self.bestellnummer, "Bestellung darf nicht leer sein")
-          self.status='abgeschlossen'
+          if self.status=="offen":
+           self._status='abgeschlossen'
 
       def bezahlen(self, zahlungsmittel: Zahlungsmittel) -> str:
           """Bezahlt eine abgeschlossene Bestellung."""
@@ -155,14 +174,22 @@ class Bestellung:
                   "Nur abgeschlossene Bestellungen können bezahlt werden"
               )
           beleg = zahlungsmittel.bezahlen(self.brutto_summe)
-          self.status = "bezahlt"
+          self._status = "bezahlt"
           return beleg 
       
         
     
       
       def __len__(self) -> int:
-          anzahl=0
-          for position in  self.position:
-           anzahl +=1
-          return anzahl
+         """Gibt an wie viele Positionen es gibt"""
+         anzahl=0
+         for position in  self._positionen:
+          anzahl +=1
+         return anzahl
+
+      def __str__(self)->str:
+          """Zusammenfassung"""
+          return (f"Bestellung {self.bestellnummer} ({self.status})"
+                  f"für {self.kunde.name}: {len(self)} Position(en),"
+                  f"{self.brutto_summe:.2f} € brutto"
+                  )
