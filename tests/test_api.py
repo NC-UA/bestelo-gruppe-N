@@ -43,4 +43,44 @@ def test_kunde_anzeigen()->None:
     assert kunde["name"]=="Ben Schmidt"
     assert kunde["firmenname"]=="Schmidt IT GmbH"
 
-def 
+def test_kunde_ohne_geburtsjahr()->None:
+    """Hier schauen wir, das unsere API auch wirklich Personen ohne Geburtsjahr ablehnt oder eben nicht"""
+    antwort=client.get("/kunden")
+    assert antwort.status_code==200
+    kunden_vorher=antwort.json()
+
+    neuer_kunde={ "kundennummer": 1004, "name": "Mia Sommer", "email": "mia.@example.com"}
+    antwort=client.post("/kunden", json=neuer_kunde)
+    assert antwort.status_code==422
+
+    antwort=client.get("/kunden")
+    assert antwort.status_code==200
+    assert antwort.json()==kunden_vorher
+
+def test_bestellung_anlegen_und_holen()->None:
+    """Hier schauen wir, das Bens Bestellung so aussieht wie es ausshene sollte (3malKaffee und 6Mineralswasser)"""
+    bisherige_bestellungen=api.bestellungen
+    
+    try:
+       api.bestellungen={}
+       eingabe={ "kundennummer":1002, "positionen": [{"artikelnummer": "P-1001", "menge": 3}, {"artikelnummer": "P-1002", "menge": 6},],}
+     
+       antwort=client.post("/bestellungen", json=eingabe)
+       assert antwort.status_code==201
+ 
+       bestellung=antwort.json()
+       assert bestellung["kundennummer"]==1002
+       assert bestellung["status"]=="abgeschlossen"
+       assert len(bestellung["positionen"])==2
+       assert bestellung["netto-summe"]==71.70
+       assert bestellung["rabatt_betrag"]==2.15
+       assert bestellung["mwst_betrag"]==10.11
+       assert bestellung["brutto-summe"]==79.66
+
+       bestellnummer=bestellung["bestellnummer"]
+       antwort=client.get(f"/bestellungen/{bestellnummer}")
+       assert antwort.status_code==200
+       assert antwort.json()==bestellung
+ 
+    finally:
+     api.bestellungen=bisherige_bestellungen
