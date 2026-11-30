@@ -50,7 +50,7 @@ def bestellung_als_dict(b: Bestellung) -> dict:
                 "menge": p.menge,
                 "netto": p.netto,
             }
-            for p in b.position
+            for p in b.positionen
         ],
         "netto_summe": b.netto_summe,
         "rabatt_betrag": b.rabatt_betrag,
@@ -62,7 +62,7 @@ def bestellung_als_dict(b: Bestellung) -> dict:
 """Endpunkte mit GET und POST"""
 @app.get("/produkte", status_code=200)
 def produkte_anzeigen():
-    return [p.produkt_als_dict() for p in produkt.alle()]
+    return [p.produkt_als_dict() for p in produkt.alle()] #p.produkt_als_dict()
 
 @app.get("/kunden", status_code=200)
 def kunden_anzeigen():

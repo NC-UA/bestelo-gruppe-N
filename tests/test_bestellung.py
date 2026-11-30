@@ -16,7 +16,7 @@ class TestProdukt:
 def test_bestellnummer():
      """Man schaut ob die Bestellnummer richtig angezeigt und hochzählt wird"""
      """Immer auf 1 zurück, damit man keine Falsche Nummer bekommt """
-     Bestellung._nr=1
+     Bestellung._nr = 1 
      """Die 2 Bestellung sollen zeigen ob wir automatisch weiterzählen"""
      erste_bestellung=Bestellung(kunde=TestKunde())
      zweite_bestellung=Bestellung(kunde=TestKunde())
