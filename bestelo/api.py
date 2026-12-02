@@ -62,7 +62,7 @@ def bestellung_als_dict(b: Bestellung) -> dict:
 """Endpunkte mit GET und POST"""
 @app.get("/produkte", status_code=200)
 def produkte_anzeigen():
-    return [p.produkt_als_dict() for p in produkt.alle()] #p.produkt_als_dict()
+    return [p.produkt_als_dict() for p in produkt.alle()]
 
 @app.get("/kunden", status_code=200)
 def kunden_anzeigen():

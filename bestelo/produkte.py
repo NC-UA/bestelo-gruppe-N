@@ -16,6 +16,15 @@ class Produkt:
         self.nettopreis = nettopreis
         self.kategorie = kategorie
 
+    def produkt_als_dict(self) -> dict: #neu hinzugefügt, damit test_produkte_anzeigen in test_api funktioniert
+        return {
+            "artikelnummer": self.artikelnummer,
+            "bezeichnung": self.bezeichnung,
+            "kategorie": self.kategorie,
+            "nettopreis": self.nettopreis,
+            "bruttopreis": self.bruttopreis
+        }
+
     @property
     def artikelnummer(self) -> str:
          """Gibt die Artikelnummer zurück."""
