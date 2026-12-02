@@ -57,7 +57,7 @@ class Bestellposition:
 
 class Bestellung:
       """Hier wird die komplette Bestellung abgewickelt"""
-      _naechste_nummer=0
+      _naechste_nummer=1
       def __init__(self, kunde: Kunde, rabattregel:Rabattregel | None=None) ->None: #rabattregel=None hinzugefügt
             """Hier wird eine Bestellung angelegt mit einer fortlaufenden Nummer"""
             if rabattregel is None:         #if-Block hinzugefügt
