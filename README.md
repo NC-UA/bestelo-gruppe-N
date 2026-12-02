@@ -14,7 +14,7 @@ Ziel ist es, die Programmierung in Python praktisch anzuwenden und die Funktione
 | Name |GitHub-Name | Aufgabe | Verantwortung |
 |---|---|---|---|
 | Nazar Chaika | NC-UA| Person 1 | Kunde und Privatkunde; Teamleitung; Phase 2: Rabattregeln und api.py
-| Karen Johanna Cosic | karco96 |Person 2 | Geschaeftskunde, Verein, UML-Diagramm und README| Phase 2: Zahlungsmittel mit zugehörigen Tests; Aktualisierung der README, UML-Diagramme, API-Dokumentation und KI-Log |
+| Karen Johanna Cosic | karco96 |Person 2 | Geschaeftskunde, Verein, UML-Diagramm und README, Phase 2: Zahlungsmittel mit zugehörigen Tests; Aktualisierung der README, UML-Diagramme, API-Dokumentation und KI-Log |
 | Elliot Keil | Elliot-Joshua | Person 3 | Produkt und CSV-Datei,Phase 2: Fehlerhierachie, Warenkorb und Umsetzung der Kür
 | Lucca Kloiber | Kloiber | Person 4 | Bestellposition, Bestellung und Integrationstests,Phase 2: Speicherung und API-Test
 
@@ -272,6 +272,20 @@ uvicorn bestelo.api:app
 
 Nach dem Start der Web-API kann die automatische API-Dokumentation im Browser unter http://127.0.0.1:8000/docs aufgerufen werden.
 
+## Vereinsshop starten (Kür)
+
+Die grafische Benutzeroberfläche des Vereinsshops wird mit Streamlit gestartet.
+
+Dazu im Hauptverzeichnis des Projekts folgenden Befehl ausführen:
+
+python -m streamlit run app.py
+
+Anschließend öffnet sich die Benutzeroberfläche im Browser, normalerweise unter http://localhost:8501.
+
+Die Kür-Tests können separat mit folgendem Befehl ausgeführt werden:
+
+python -m pytest tests/kuer
+
 ## API-Endpunkte
 
 | Methode | API-Endpunkt | Beschreibung |
@@ -292,11 +306,13 @@ Spezialisierung auf einen Vereinsshop: Das Shopsystem könnte für Sport- oder K
 
 ## Kür – Unser Vereinsshop
 
-Im Rahmen der zweiten Projektphase wird Bestelo zu einem Vereinsshop erweitert. Ziel ist es, die Bestellverwaltung an die Anforderungen von Sport- und Kulturvereinen anzupassen.
+Im Rahmen der zweiten Projektphase wurde Bestelo zu einem Vereinsshop erweitert. Ziel ist es, gemeinsame Bestellungen von Vereinsmitgliedern zu ermöglichen.
 
-Dazu gehören eine freiwillige Spendenfunktion für gemeinnützige Vereine, eine Bestellhistorie sowie die Möglichkeit, gemeinsame Bestellungen mehrerer Vereinsmitglieder zu organisieren. Außerdem soll der Shop den Verkauf von Vereinskleidung und Zubehör ermöglichen.
+Mehrere Mitglieder können ihre gewünschten Produkte aus einem eigenen Vereinssortiment auswählen. Die Wünsche werden zu einer Sammelbestellung zusammengefasst, die der Verein mit Vereinsrabatt bezahlt. Anschließend werden die Kosten auf die beteiligten Mitglieder verteilt.
 
-Für die Bezahlung können die im Pflicht-Kern implementierten Zahlungsmittel, darunter die Kreditkarte, genutzt werden.
+Zusätzlich können Mitglieder freiwillig ihren Zahlungsbetrag auf den nächsten vollen Euro aufrunden und die Differenz an die Jugendabteilung spenden.
+
+Die Bedienung erfolgt über eine grafische Benutzeroberfläche mit Streamlit. Für die Bezahlung werden die Zahlungsmittel Rechnung und Kreditkarte aus dem Pflicht-Kern verwendet.
 
 ## KI-Log – Einsatz von Claude
 
@@ -324,17 +340,8 @@ Geändert: Die Spendenfunktion wurde auf unsere Anforderung hin als freiwillige 
 
 Gelernt: Zusätzliche Funktionen müssen klar definiert werden, damit beispielsweise freiwillige Spenden nicht automatisch verpflichtend werden.
 
-3. Bestellhistorie
 
-Prompt-Idee: Erweiterung des Vereinsshops um eine Bestellhistorie, damit Kunden ihre bisherigen Bestellungen einsehen können.
-
-Übernommen: Der von Claude generierte Code zur Umsetzung der Bestellhistorie.
-
-Geändert: Keine gesonderten nachträglichen Änderungen dokumentiert.
-
-Gelernt: [Hier eine tatsächliche Erkenntnis aus der Überprüfung dieser Funktion ergänzen.]
-
-4. Kreditkartenzahlung in der Benutzeroberfläche
+3. Kreditkartenzahlung in der Benutzeroberfläche
 
 Prompt-Idee: Ergänzung der Kreditkartenzahlung in der grafischen Benutzeroberfläche (app.py).
 
@@ -344,7 +351,7 @@ Geändert: Die Auswahlmöglichkeit zur Kreditkartenzahlung wurde nachträglich e
 
 Gelernt: Bereits vorhandene Funktionen des Pflicht-Kerns müssen bei der Entwicklung der Benutzeroberfläche berücksichtigt und richtig eingebunden werden.
 
-5. Technische Fehlerbehebung
+4. Technische Fehlerbehebung
 
 Während der Umsetzung traten mehrere technische Probleme auf, bei deren Lösung Claude eingesetzt wurde.
 
@@ -356,10 +363,10 @@ Testprobleme: Aufgrund von Zeitüberschreitungen wurde die Einstellung default_t
 
 Gelernt: Die richtige Ordnerstruktur, korrekte Importpfade und passende Testeinstellungen sind wichtig für das Zusammenspiel der Programmteile.
 
-6. Überprüfung und Verantwortlichkeit
+5. Überprüfung und Verantwortlichkeit
 
 KI-Umsetzung betreut von: Elliot Keil
 
 Überprüfung/Review: Elliot Keil
 
-Testergebnisse: Die Benutzeroberfläche und die Kür-Funktionen wurden manuell getestet. Der Vereinsshop, die freiwillige Spendenfunktion, gemeinsame Bestellungen, die Bestellhistorie und die Auswahl der Kreditkartenzahlung funktionierten bei der Überprüfung.
+Testergebnisse: Die Benutzeroberfläche und die Kür-Funktionen wurden manuell getestet. Der Vereinsshop, die freiwillige Spendenfunktion, gemeinsame Bestellungen und die Auswahl der Kreditkartenzahlung funktionierten bei der Überprüfung.
