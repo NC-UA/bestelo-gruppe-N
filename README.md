@@ -1,6 +1,6 @@
 # Projekt-Bestelo
 
-** Gruppe 1 **
+**Gruppe 1**
 
 ## Projektbeschreibung
 
@@ -278,7 +278,11 @@ Die grafische Benutzeroberfläche des Vereinsshops wird mit Streamlit gestartet.
 
 Dazu im Hauptverzeichnis des Projekts folgenden Befehl ausführen:
 
+```bash
+
 python -m streamlit run app.py
+
+```
 
 Anschließend öffnet sich die Benutzeroberfläche im Browser, normalerweise unter http://localhost:8501.
 
@@ -367,6 +371,6 @@ Gelernt: Die richtige Ordnerstruktur, korrekte Importpfade und passende Testeins
 
 KI-Umsetzung betreut von: Elliot Keil
 
-Überprüfung/Review: Elliot Keil
+Überprüfung/Review: Gesamte Projektgruppe (Nazar Chaika, Karen Johanna Cosic, Elliot Keil und Lucca Kloiber)
 
 Testergebnisse: Die Benutzeroberfläche und die Kür-Funktionen wurden manuell getestet. Der Vereinsshop, die freiwillige Spendenfunktion, gemeinsame Bestellungen und die Auswahl der Kreditkartenzahlung funktionierten bei der Überprüfung.
